@@ -166,18 +166,17 @@ export const syncProject = async ({
         }
       }
 
-      // Keep the old base while conflicts are unresolved, otherwise the next
-      // sync would hide them. `--force` resolves them by taking upstream.
       if (manifest && (force || plan.summary.conflict === 0)) {
-        const next = {
-          ...manifest,
-          template: {
-            ...(manifest.template ?? {}),
-            ...(source ? { source } : {}),
-            ...(targetRef ? { ref: targetRef } : {}),
-            commit: target,
-          },
+        const previous = manifest.template ?? {};
+        const nextTemplate = {
+          ...previous,
+          ...(source ? { source } : {}),
+          commit: target,
         };
+        if (targetRef) nextTemplate.ref = targetRef;
+        else delete nextTemplate.ref;
+
+        const next = { ...manifest, template: nextTemplate };
         await writeManifest(root, next);
       }
     }
