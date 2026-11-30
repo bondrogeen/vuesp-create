@@ -12,14 +12,20 @@ import {
   validateProjectName,
 } from '../utils/project.js';
 
-test('validateProjectName accepts typical Vuesp names', () => {
-  for (const name of ['vuesp.my-project', 'bms-12v', 'my_project', 'project2']) {
+test('validateProjectName accepts names with the vuesp. prefix', () => {
+  for (const name of ['vuesp.my-project', 'vuesp.my_project', 'vuesp.project2', 'vuesp.bms-12v']) {
     assert.equal(validateProjectName(name), true, name);
   }
 });
 
+test('validateProjectName requires the vuesp. prefix', () => {
+  for (const name of ['bms-12v', 'my-project', 'my_project', 'project2', 'vuesp']) {
+    assert.equal(validateProjectName(name), 'The project name must start with "vuesp." (e.g. vuesp.my-project)', name);
+  }
+});
+
 test('validateProjectName rejects unsafe names', () => {
-  for (const name of ['', 'My-Project', '-project', '_project', 'a/b', 'node_modules']) {
+  for (const name of ['', 'My-Project', 'vuesp.My-Project', '-project', '_project', 'a/b', 'node_modules']) {
     assert.notEqual(validateProjectName(name), true, name);
   }
 });
@@ -31,7 +37,8 @@ test('validatePackageName allows scoped packages', () => {
 });
 
 test('packageName normalizes an input', () => {
-  assert.equal(packageName('  Vuesp BMS 12V  '), 'vuesp-bms-12v');
+  assert.equal(packageName('  Vuesp.BMS 12V  '), 'vuesp.bms-12v');
+  assert.equal(packageName('!!!'), 'vuesp.project');
 });
 
 test('updatePackageJson sets project metadata and drops template links', () => {

@@ -28,7 +28,8 @@
     "name": {
       "type": "string",
       "minLength": 2,
-      "maxLength": 120
+      "maxLength": 120,
+      "pattern": "^vuesp\\."
     },
     "summary": {
       "type": "string",
@@ -36,6 +37,10 @@
       "maxLength": 300
     },
     "description": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "descriptionEn": {
       "type": "string",
       "maxLength": 20000
     },

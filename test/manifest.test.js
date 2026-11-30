@@ -12,6 +12,7 @@ test('normalizeManifest trims, deduplicates and limits values', () => {
     name: '  vuesp.bms  ',
     summary: '  Battery project  ',
     description: '## About',
+    descriptionEn: '  ## About (EN)  ',
     logo: 'github/images/logo.png',
     cover: 'github/images/cover.webp',
     screenshots: [
@@ -51,6 +52,7 @@ test('normalizeManifest trims, deduplicates and limits values', () => {
     name: 'vuesp.bms',
     summary: 'Battery project',
     description: '## About',
+    descriptionEn: '## About (EN)',
     logo: 'github/images/logo.png',
     cover: 'github/images/cover.webp',
     screenshots: ['github/images/screen/dashboard.png', 'github/images/screen/settings.jpg', 'github/images/screen/photo.jpeg'],
@@ -102,6 +104,9 @@ test('normalizeManifest requires a supported version, a name and a summary', () 
   assert.equal(normalizeManifest({ version: '1', name: 'vuesp.led', summary: 'LED' }), null);
   assert.equal(normalizeManifest({ name: 'x' }), null);
   assert.equal(normalizeManifest({ summary: 'x' }), null);
+  assert.equal(normalizeManifest({ name: 'led', summary: 'LED' }), null);
+  assert.equal(normalizeManifest({ name: 'vuesp', summary: 'LED' }), null);
+  assert.equal(normalizeManifest({ name: 'bms-12v', summary: 'LED' }), null);
   assert.equal(normalizeManifest(null), null);
 });
 
@@ -136,16 +141,25 @@ test('writeManifest and readManifest round-trip', async () => {
   const root = await mkdtemp(join(tmpdir(), 'vuesp-create-manifest-'));
 
   try {
-    await writeManifest(root, { name: 'vuesp.led', summary: 'LED project', platforms: ['ESP32'], tags: ['led'] });
+    await writeManifest(root, {
+      name: 'vuesp.led',
+      summary: 'LED project',
+      description: 'LED project',
+      descriptionEn: 'LED project (EN)',
+      platforms: ['ESP32'],
+      tags: ['led'],
+    });
 
     const raw = await readFile(join(root, MANIFEST_FILE), 'utf8');
     assert.match(raw, /"name": "vuesp.led"/);
+    assert.match(raw, /"descriptionEn": "LED project \(EN\)"/);
     assert.deepEqual(await readManifest(root), {
       $schema: MANIFEST_SCHEMA,
       version: 1,
       name: 'vuesp.led',
       summary: 'LED project',
-      description: '',
+      description: 'LED project',
+      descriptionEn: 'LED project (EN)',
       screenshots: [],
       platforms: ['ESP32'],
       tags: ['led'],

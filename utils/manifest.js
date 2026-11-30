@@ -115,7 +115,7 @@ const parseTemplate = (value) => {
  * the backend prefill endpoint.
  *
  * Invalid optional fields are dropped. A manifest with an unsupported `version`
- * or without a name and summary is rejected.
+ * or without a `vuesp.`-prefixed name and a summary is rejected.
  *
  * @param {unknown} value
  * @returns {object | null}
@@ -128,7 +128,7 @@ export const normalizeManifest = (value) => {
 
   const name = text(input.name, LIMITS.name);
   const summary = text(input.summary, LIMITS.summary);
-  if (!name || !summary) return null;
+  if (!name || !summary || !name.toLowerCase().startsWith('vuesp.')) return null;
 
   const manifest = {
     $schema: typeof input.$schema === 'string' && input.$schema.trim() ? input.$schema.trim() : MANIFEST_SCHEMA,
@@ -144,6 +144,9 @@ export const normalizeManifest = (value) => {
   manifest.name = name;
   manifest.summary = summary;
   manifest.description = text(input.description, LIMITS.description);
+
+  const descriptionEn = text(input.descriptionEn, LIMITS.description);
+  if (descriptionEn) manifest.descriptionEn = descriptionEn;
 
   const logo = assetPath(input.logo);
   if (logo) manifest.logo = logo;
@@ -205,7 +208,7 @@ export const readManifest = async (dir) => {
  */
 export const writeManifest = async (dir, manifest) => {
   const normalized = normalizeManifest(manifest);
-  if (!normalized) throw new Error('A manifest requires at least "name" and "summary"');
+  if (!normalized) throw new Error('A manifest requires "name" starting with "vuesp." and a non-empty "summary"');
 
   await writeFile(join(dir, MANIFEST_FILE), `${JSON.stringify(normalized, null, 2)}\n`, 'utf8');
   return normalized;
@@ -253,6 +256,7 @@ export const gitRemoteUrl = (dir) => {
  *   name: string,
  *   summary: string,
  *   description: string,
+ *   descriptionEn?: string,
  *   platforms: string[],
  *   tags: string[],
  *   repository?: string,
@@ -280,6 +284,7 @@ export const buildManifest = (input) =>
     name: input.name,
     summary: input.summary,
     description: input.description,
+    descriptionEn: input.descriptionEn,
     logo: input.logo,
     cover: input.cover,
     screenshots: input.screenshots,

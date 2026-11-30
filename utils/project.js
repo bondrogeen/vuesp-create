@@ -11,6 +11,7 @@ export const validateProjectName = (name) => {
 
   if (!value) return 'Enter a project name';
   if (value.length > 100) return 'The name must be 100 characters or shorter';
+  if (!value.startsWith('vuesp.')) return 'The project name must start with "vuesp." (e.g. vuesp.my-project)';
   if (value.startsWith('.') || value.startsWith('_')) return 'The name cannot start with "." or "_"';
   if (value.includes('/')) return 'The project folder name cannot contain "/"';
   if (value !== value.toLowerCase()) return 'Use lowercase letters, digits, dots, dashes and underscores';
@@ -44,7 +45,7 @@ export const packageName = (name) =>
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^[._-]+|[._-]+$/g, '') || 'vuesp-project';
+    .replace(/^[._-]+|[._-]+$/g, '') || 'vuesp.project';
 
 /**
  * Updates vue/package.json for a freshly created project.

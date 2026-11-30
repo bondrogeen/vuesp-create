@@ -69,7 +69,7 @@ test('syncProject applies safe changes and preserves conflicting local edits', a
     const manifest = {
       $schema: 'https://vuesp.ru/schemas/vuesp.json',
       version: 1,
-      name: 'test',
+      name: 'vuesp.test',
       summary: 'test',
       description: '',
       platforms: [],
