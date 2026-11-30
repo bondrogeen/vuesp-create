@@ -136,7 +136,7 @@ export const syncProject = async ({
   const baseCommit = from ?? manifest?.template?.commit;
 
   if (!source) throw new Error('No upstream template source. Add "upstream" to .vuesp-sync.json.');
-  if (!baseCommit) throw new Error('No base commit. Pass --from or add template.commit to .vuesp.json.');
+  if (!baseCommit) throw new Error('No base commit. Pass --from or add template.commit to vuesp.json.');
 
   const url = cloneUrl(source);
   if (!url) throw new Error(`Unsupported upstream source: ${source}`);

@@ -4,7 +4,7 @@ Create a new [Vuesp](https://github.com/bondrogeen/vuesp) project from the offic
 
 `vuesp-create` clones the current Vuesp template as a git fork by default, keeps only the selected board, sets the project name, optionally installs dependencies, initializes a git repository and can create the GitHub repository for you.
 
-It also writes a `.vuesp.json` manifest so the Vuesp catalog can prefill the project card.
+It also writes a `vuesp.json` manifest so the Vuesp catalog can prefill the project card.
 
 ## Requirements
 
@@ -91,7 +91,7 @@ npx vuesp-create@latest sync
 
 The command compares three states:
 
-- the recorded template commit from `.vuesp.json`;
+- the recorded template commit from `vuesp.json`;
 - the local project files;
 - the current upstream template.
 
@@ -127,7 +127,7 @@ Override the list in `.vuesp-sync.json`:
 my-project/
 ├── src/              # firmware sources for the selected board
 ├── vue/              # Vue 3 + Vite web interface
-├── .vuesp.json       # project manifest for the Vuesp catalog
+├── vuesp.json        # project manifest for the Vuesp catalog
 ├── platformio.ini    # only the selected board is kept
 ├── data/www/         # built web interface (generated)
 ├── github/images/    # screenshots used by the README
@@ -143,7 +143,7 @@ The command also:
 - updates the browser tab title and description;
 - removes Vuesp-specific `docs/`, `DEVELOPMENT.md`, `CONTRIBUTING.md` and `SECURITY.md`;
 - removes the template repository link from `vue/package.json` and sets `homepage` to `https://vuesp.ru`;
-- writes `.vuesp.json` with the name, summary, description, platforms and tags;
+- writes `vuesp.json` with the name, summary, description, platforms and tags;
 - adds starter dashboard cards when a preset is selected.
 
 ## Presets
@@ -177,18 +177,24 @@ npx vuesp-create@latest --list-boards
 
 ## Project manifest
 
-Every generated project contains `.vuesp.json`:
+Every generated project contains `vuesp.json` in the repository root:
 
 ```json
 {
-  "$schema": "https://vuesp.ru/schema/vuesp-project.json",
+  "$schema": "https://vuesp.ru/schemas/vuesp.json",
+  "version": 1,
+  "repository": "https://github.com/owner/vuesp.bms-12v",
   "name": "vuesp.bms-12v",
   "summary": "Battery monitoring and management with a local web interface",
   "description": "## Battery management\n...",
+  "screenshots": ["github/images/screen/dashboard.png"],
   "platforms": ["ESP32-C3"],
   "tags": ["bms", "battery", "esp32-c3"],
   "preset": "bms",
-  "createdWith": "vuesp-create@1.0.0",
+  "firmware": { "version": "6.2.0", "board": "esp32-c3-devkitm-1" },
+  "links": { "docs": "https://github.com/owner/vuesp.bms-12v/blob/HEAD/DOCS.md" },
+  "license": "MIT",
+  "createdWith": "vuesp-create@1.1.1",
   "createdAt": "2026-11-08T08:00:00.000Z",
   "template": {
     "source": "github:bondrogeen/vuesp",
@@ -198,12 +204,39 @@ Every generated project contains `.vuesp.json`:
 }
 ```
 
+`vuesp.json` in the default branch is the only source of project data for the
+catalog. Fields:
+
+- `version` is always `1`; `repository` is the public GitHub or GitLab URL.
+  The CLI writes it when the project already has an https `origin` remote.
+  A new local project may not have a remote yet — in that case the field is
+  omitted and the LK adds or updates it when the project is added.
+- `forkedFrom` is the HTTPS URL of the upstream repository for forks.
+- `name`, `summary` and `description` fill the project card. `description` is
+  Markdown and is limited to 20,000 characters.
+- `logo`, `cover` and `screenshots` are relative PNG/JPEG/WebP paths inside the
+  repository. Absolute paths, URLs and `..` are rejected; up to 12 screenshots
+  are allowed.
+- `platforms`, `tags` and `preset` describe the supported hardware and starter
+  configuration.
+- `firmware` contains the firmware `version` and PlatformIO `board`.
+- `links` supports only `site`, `docs`, `demo` and `releases` with https URLs.
+- `license` is a short license identifier.
+- `ownerVerify` is a temporary ownership code. The CLI never generates it: the
+  LK returns the code, you commit it to the default branch, press **Проверить**
+  and remove the field after successful verification.
+
+`createdWith`, `createdAt` and `template` are CLI service fields used by
+`sync` and `check`; the catalog ignores them.
+
 The manifest is optional but recommended. When you add a project in
-<https://lk.vuesp.ru/projects/new>, the LK reads `.vuesp.json` from the public
-repository and fills the name, summary, description, platforms and tags.
+<https://lk.vuesp.ru/projects/new>, the LK reads `vuesp.json` from the public
+repository and fills the name, summary, description, images, platforms, tags,
+firmware and links. If the file is missing, the LK generates it with
+`repository` and `forkedFrom`.
 
 The JSON Schema is published at
-<https://vuesp.ru/schema/vuesp-project.json>.
+<https://vuesp.ru/schemas/vuesp.json>.
 
 ## Extend an existing project
 
@@ -237,7 +270,7 @@ vuesp-create check --strict   # exit code 1 when updates are available
 The check reports:
 
 - a newer `vuesp-create` on npm;
-- a newer template commit than the one recorded in `.vuesp.json`;
+- a newer template commit than the one recorded in `vuesp.json`;
 - outdated dependencies in `vue/package.json` (via `npm outdated`).
 
 ## GitHub repository
@@ -321,12 +354,13 @@ pio run -e esp32-c3-devkitm-1
 
 ## Publishing to the Vuesp catalog
 
-1. Push the project to a public GitHub repository (or create it with `--github`).
+1. Push the project to a public GitHub or GitLab repository (or create it with `--github`).
 2. Open <https://lk.vuesp.ru/projects/new>.
-3. Paste the repository URL and press **Заполнить** — the form reads `.vuesp.json`.
-4. Check the description and submit the project for moderation.
+3. Paste the repository URL and press **Заполнить из vuesp.json** — the form reads `vuesp.json`.
+4. Confirm ownership: add the LK code to `ownerVerify`, commit it to the default branch directly or through a PR/MR, and press **Проверить**. Remove `ownerVerify` after verification.
+5. Check the description and submit the project for moderation.
 
-The catalog reads the README, screenshots from `github/images/screen`, releases and `platformio.ini` automatically.
+The catalog reads images, firmware, platforms, tags and links from `vuesp.json`. If the file is missing, the LK generates it with the repository URL.
 
 ## Development
 
@@ -343,7 +377,7 @@ bin/cli.js          prompts and orchestration
 utils/platformio.js platformio.ini parsing and editing
 utils/project.js    package.json, README and index.html updates
 utils/dashboard.js  dashboard cards (add dashboard-card / add sensor)
-utils/manifest.js   .vuesp.json generation and validation
+utils/manifest.js   vuesp.json generation and validation
 utils/presets.js    bms, camera and led presets
 utils/scaffold.js   applies a project configuration to the template
 utils/run.js        child process and package manager helpers

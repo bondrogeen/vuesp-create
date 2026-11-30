@@ -425,7 +425,7 @@ const printUpdateReport = (report) => {
   }
 
   if (!report.template.source) {
-    console.log(`${pc.dim('·')} template: no .vuesp.json — check skipped`);
+    console.log(`${pc.dim('·')} template: no vuesp.json — check skipped`);
   } else if (!report.template.current) {
     console.log(`${pc.dim('·')} template: ${report.template.source} ${pc.dim('(commit is unknown)')}`);
   } else if (!report.template.latest) {
@@ -553,7 +553,7 @@ const main = async () => {
         template,
         createdWith: `vuesp-create@${PACKAGE.version}`,
       });
-      ok('platformio.ini, package.json, README and .vuesp.json updated');
+      ok('platformio.ini, package.json, README and vuesp.json updated');
 
       if (initGit) {
         if (fork) {
@@ -594,7 +594,7 @@ const main = async () => {
       console.log(`  ${pc.cyan(pm)} run dev`);
       console.log('');
       console.log(pc.dim('Open http://localhost:3000 and edit src/ for the firmware.'));
-      console.log(pc.dim(`Manifest: .vuesp.json · boards: ${result.boards.length} · preset: ${presetName || 'none'}`));
+      console.log(pc.dim(`Manifest: vuesp.json · boards: ${result.boards.length} · preset: ${presetName || 'none'}`));
       if (fork) {
         console.log(pc.dim('Fork mode: update with "git fetch upstream && git merge upstream/master".'));
       }
