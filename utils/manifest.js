@@ -145,6 +145,9 @@ export const normalizeManifest = (value) => {
   manifest.summary = summary;
   manifest.description = text(input.description, LIMITS.description);
 
+  const descriptionEn = text(input.descriptionEn, LIMITS.description);
+  if (descriptionEn) manifest.descriptionEn = descriptionEn;
+
   const logo = assetPath(input.logo);
   if (logo) manifest.logo = logo;
 
@@ -253,6 +256,7 @@ export const gitRemoteUrl = (dir) => {
  *   name: string,
  *   summary: string,
  *   description: string,
+ *   descriptionEn?: string,
  *   platforms: string[],
  *   tags: string[],
  *   repository?: string,
@@ -280,6 +284,7 @@ export const buildManifest = (input) =>
     name: input.name,
     summary: input.summary,
     description: input.description,
+    descriptionEn: input.descriptionEn,
     logo: input.logo,
     cover: input.cover,
     screenshots: input.screenshots,

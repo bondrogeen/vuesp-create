@@ -249,8 +249,9 @@ After pushing a project with `vuesp.json` to a public GitHub repository:
 curl 'https://api.vuesp.ru/projects/prefill?repoUrl=https://github.com/<owner>/<repo>'
 ```
 
-Expected fields: `name`, `summary`, `description`, `screenshots`, `platforms`,
-`tags`, `preset`, `firmware`, `links`, `license`, `hasManifest`.
+Expected fields: `name`, `summary`, `description` (RU), `descriptionEn` (EN),
+`screenshots`, `platforms`, `tags`, `preset`, `firmware`, `links`, `license`,
+`hasManifest`.
 
 Then open <https://lk.vuesp.ru/projects/new>, paste the repository URL and press
 **Заполнить из vuesp.json**.

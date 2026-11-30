@@ -190,6 +190,7 @@ Every generated project contains `vuesp.json` in the repository root:
   "name": "vuesp.bms-12v",
   "summary": "Battery monitoring and management with a local web interface",
   "description": "## Battery management\n...",
+  "descriptionEn": "## Battery management (EN)\n...",
   "screenshots": ["github/images/screen/dashboard.png"],
   "platforms": ["ESP32-C3"],
   "tags": ["bms", "battery", "esp32-c3"],
@@ -216,8 +217,8 @@ catalog. Fields:
   omitted and the LK adds or updates it when the project is added.
 - `forkedFrom` is the HTTPS URL of the upstream repository for forks.
 - `name` must start with `vuesp.` in lowercase (for example, `vuesp.bms-12v`).
-  `name`, `summary` and `description` fill the project card. `description` is
-  Markdown and is limited to 20,000 characters.
+  `name`, `summary`, `description` (RU) and `descriptionEn` (EN) fill the project
+  card. Both descriptions are Markdown and are limited to 20,000 characters.
 - `logo`, `cover` and `screenshots` are relative PNG/JPEG/WebP paths inside the
   repository. Absolute paths, URLs and `..` are rejected; up to 12 screenshots
   are allowed.

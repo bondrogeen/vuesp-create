@@ -40,6 +40,10 @@
       "type": "string",
       "maxLength": 20000
     },
+    "descriptionEn": {
+      "type": "string",
+      "maxLength": 20000
+    },
     "logo": {
       "$ref": "#/$defs/assetPath"
     },
