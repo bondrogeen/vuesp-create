@@ -44,6 +44,12 @@
       "type": "string",
       "maxLength": 20000
     },
+    "content": {
+      "type": "string",
+      "description": "Relative path to the project content file, for example vuesp.content.json.",
+      "maxLength": 200,
+      "pattern": "^(?!/)(?!.*://)(?!.*\\\\)(?!.*\\.\\.)[^/]+(?:/[^/]+)*\\.json$"
+    },
     "logo": {
       "$ref": "#/$defs/assetPath"
     },

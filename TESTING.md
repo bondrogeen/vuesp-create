@@ -250,8 +250,8 @@ curl 'https://api.vuesp.ru/projects/prefill?repoUrl=https://github.com/<owner>/<
 ```
 
 Expected fields: `name`, `summary`, `description` (RU), `descriptionEn` (EN),
-`screenshots`, `platforms`, `tags`, `preset`, `firmware`, `links`, `license`,
-`hasManifest`.
+`content`, `screenshots`, `platforms`, `tags`, `preset`, `firmware`, `links`,
+`license`, `hasManifest`.
 
 Then open <https://lk.vuesp.ru/projects/new>, paste the repository URL and press
 **Заполнить из vuesp.json**.

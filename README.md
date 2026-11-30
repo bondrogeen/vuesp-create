@@ -191,6 +191,7 @@ Every generated project contains `vuesp.json` in the repository root:
   "summary": "Battery monitoring and management with a local web interface",
   "description": "## Battery management\n...",
   "descriptionEn": "## Battery management (EN)\n...",
+  "content": "vuesp.content.json",
   "screenshots": ["github/images/screen/dashboard.png"],
   "platforms": ["ESP32-C3"],
   "tags": ["bms", "battery", "esp32-c3"],
@@ -219,6 +220,8 @@ catalog. Fields:
 - `name` must start with `vuesp.` in lowercase (for example, `vuesp.bms-12v`).
   `name`, `summary`, `description` (RU) and `descriptionEn` (EN) fill the project
   card. Both descriptions are Markdown and are limited to 20,000 characters.
+- `content` is an optional relative path to `vuesp.content.json` inside the
+  repository. Absolute paths, URLs and `..` are rejected.
 - `logo`, `cover` and `screenshots` are relative PNG/JPEG/WebP paths inside the
   repository. Absolute paths, URLs and `..` are rejected; up to 12 screenshots
   are allowed.
