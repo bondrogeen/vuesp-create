@@ -62,8 +62,8 @@ test('selectBoard collapses extra blank lines', () => {
 });
 
 test('setCommonValue replaces an existing option', () => {
-  const result = setCommonValue(platformio, 'device_name', '"my-project"');
-  assert.match(result, /device_name = "my-project"/);
+  const result = setCommonValue(platformio, 'device_name', '"vuesp.my-project"');
+  assert.match(result, /device_name = "vuesp.my-project"/);
   assert.match(result, /firmware_version = '\{4, 0, 1\}'/);
 });
 

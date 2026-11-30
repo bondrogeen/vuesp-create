@@ -14,21 +14,24 @@ It also writes a `vuesp.json` manifest so the Vuesp catalog can prefill the proj
 
 ## Quick start
 
+The project folder and repository name must start with `vuesp.` and be lowercase,
+for example `vuesp.my-project`.
+
 ```bash
-npx vuesp-create@latest my-project
+npx vuesp-create@latest vuesp.my-project
 ```
 
 Or install the CLI globally:
 
 ```bash
 npm install -g vuesp-create
-vuesp-create my-project
+vuesp-create vuesp.my-project
 ```
 
 You will be asked for a board, dependencies and git initialization. To use the defaults without prompts:
 
 ```bash
-npx vuesp-create@latest my-project --yes
+npx vuesp-create@latest vuesp.my-project --yes
 ```
 
 With a starter preset and an automatic GitHub repository:
@@ -124,7 +127,7 @@ Override the list in `.vuesp-sync.json`:
 ## What you get
 
 ```text
-my-project/
+vuesp.my-project/
 ├── src/              # firmware sources for the selected board
 ├── vue/              # Vue 3 + Vite web interface
 ├── vuesp.json        # project manifest for the Vuesp catalog
@@ -155,7 +158,7 @@ The command also:
 | `led` | ESP32 | LED/PWM tags and GPIO 12/13 buttons with a GPIO 14 dimmer |
 
 ```bash
-npx vuesp-create@latest my-project --preset bms
+npx vuesp-create@latest vuesp.my-project --preset bms
 ```
 
 Presets only change metadata and starter dashboard cards. The firmware remains the normal Vuesp template; edit `src/` and `vue/json/dashboard.json` for your device.
@@ -194,7 +197,7 @@ Every generated project contains `vuesp.json` in the repository root:
   "firmware": { "version": "6.2.0", "board": "esp32-c3-devkitm-1" },
   "links": { "docs": "https://github.com/owner/vuesp.bms-12v/blob/HEAD/DOCS.md" },
   "license": "MIT",
-  "createdWith": "vuesp-create@1.1.1",
+  "createdWith": "vuesp-create@2.0.0",
   "createdAt": "2026-11-08T08:00:00.000Z",
   "template": {
     "source": "github:bondrogeen/vuesp",
@@ -212,7 +215,8 @@ catalog. Fields:
   A new local project may not have a remote yet — in that case the field is
   omitted and the LK adds or updates it when the project is added.
 - `forkedFrom` is the HTTPS URL of the upstream repository for forks.
-- `name`, `summary` and `description` fill the project card. `description` is
+- `name` must start with `vuesp.` in lowercase (for example, `vuesp.bms-12v`).
+  `name`, `summary` and `description` fill the project card. `description` is
   Markdown and is limited to 20,000 characters.
 - `logo`, `cover` and `screenshots` are relative PNG/JPEG/WebP paths inside the
   repository. Absolute paths, URLs and `..` are rejected; up to 12 screenshots
@@ -278,14 +282,14 @@ The check reports:
 `--github` initializes git (if needed), creates the initial commit and runs:
 
 ```bash
-gh repo create my-project --public --source . --remote origin --push
+gh repo create vuesp.my-project --public --source . --remote origin --push
 ```
 
 Requires the [GitHub CLI](https://cli.github.com/) and `gh auth login`.
 
 ```bash
-npx vuesp-create@latest my-project --github --yes
-npx vuesp-create@latest my-project --github --private --yes
+npx vuesp-create@latest vuesp.my-project --github --yes
+npx vuesp-create@latest vuesp.my-project --github --private --yes
 ```
 
 Private repositories are not visible in the public Vuesp catalog.
@@ -330,16 +334,16 @@ Examples:
 npx vuesp-create@latest vuesp.bms-12v --board esp32-c3-devkitm-1 --pm pnpm --yes
 
 # Use another template branch or tag
-npx vuesp-create@latest my-project --ref feature/V4.0
+npx vuesp-create@latest vuesp.my-project --ref feature/V4.0
 
 # Scaffold from a local checkout (useful for template development)
-npx vuesp-create@latest my-project --template ./vuesp --board esp32
+npx vuesp-create@latest vuesp.my-project --template ./vuesp --board esp32
 ```
 
 ## After creating a project
 
 ```bash
-cd my-project
+cd vuesp.my-project
 cd vue
 npm run dev
 ```
@@ -367,7 +371,7 @@ The catalog reads images, firmware, platforms, tags and links from `vuesp.json`.
 ```bash
 npm install
 npm test          # unit tests (node:test)
-npm start -- my-project --template ./vuesp --no-install --no-git
+npm start -- vuesp.my-project --template ./vuesp --no-install --no-git
 ```
 
 The CLI is a small ESM package:

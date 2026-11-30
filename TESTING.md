@@ -27,8 +27,8 @@ npm test
 Expected:
 
 ```text
-ℹ tests 49
-ℹ pass 49
+ℹ tests 50
+ℹ pass 50
 ℹ fail 0
 ```
 
@@ -228,7 +228,7 @@ npm run build-web
 cd /path/to/vuesp-create
 npm pack
 rm -rf /tmp/vuesp-cli
-npm install -g --prefix /tmp/vuesp-cli ./vuesp-create-1.0.0.tgz
+npm install -g --prefix /tmp/vuesp-cli ./vuesp-create-2.0.0.tgz
 /tmp/vuesp-cli/bin/vuesp-create --version
 rm -f vuesp-create-*.tgz
 ```

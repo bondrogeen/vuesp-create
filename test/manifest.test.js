@@ -102,6 +102,9 @@ test('normalizeManifest requires a supported version, a name and a summary', () 
   assert.equal(normalizeManifest({ version: '1', name: 'vuesp.led', summary: 'LED' }), null);
   assert.equal(normalizeManifest({ name: 'x' }), null);
   assert.equal(normalizeManifest({ summary: 'x' }), null);
+  assert.equal(normalizeManifest({ name: 'led', summary: 'LED' }), null);
+  assert.equal(normalizeManifest({ name: 'vuesp', summary: 'LED' }), null);
+  assert.equal(normalizeManifest({ name: 'bms-12v', summary: 'LED' }), null);
   assert.equal(normalizeManifest(null), null);
 });
 
