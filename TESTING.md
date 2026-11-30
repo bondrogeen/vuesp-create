@@ -27,8 +27,8 @@ npm test
 Expected:
 
 ```text
-ℹ tests 41
-ℹ pass 41
+ℹ tests 49
+ℹ pass 49
 ℹ fail 0
 ```
 
@@ -63,7 +63,7 @@ node /path/to/vuesp-create/bin/cli.js vuesp.local-test \
 Check the result:
 
 ```bash
-cat /tmp/vuesp.local-test/.vuesp.json
+cat /tmp/vuesp.local-test/vuesp.json
 grep -n '^\[env:' /tmp/vuesp.local-test/platformio.ini
 cat /tmp/vuesp.local-test/vue/package.json
 head -20 /tmp/vuesp.local-test/vue/index.html
@@ -74,7 +74,7 @@ Expected:
 - only one `[env:...]` section in `platformio.ini`;
 - `firmware_version = '{0, 1, 0}'`;
 - `device_name` contains the project name;
-- `.vuesp.json` exists with `preset: "bms"`;
+- `vuesp.json` exists with `version: 1` and `preset: "bms"`;
 - `vue/package.json` has version `0.1.0` and `private: true`;
 - `README.md` is a clean project template with a link to Vuesp;
 - `docs/`, `DEVELOPMENT.md`, `CONTRIBUTING.md` and `SECURITY.md` are removed;
@@ -164,7 +164,7 @@ node /path/to/vuesp-create/bin/cli.js check --strict
 Notes:
 
 - the CLI version check needs the package to be published on npm;
-- the template check compares `template.commit` from `.vuesp.json`;
+- the template check compares `template.commit` from `vuesp.json`;
 - the dependency check needs `vue/node_modules`, so run `npm install` in `vue/`
   first;
 - `--strict` exits with code 1 when updates are available.
@@ -243,17 +243,21 @@ npm unlink -g vuesp-create
 
 ## 11. Test the catalog prefill
 
-After pushing a project with `.vuesp.json` to a public GitHub repository:
+After pushing a project with `vuesp.json` to a public GitHub repository:
 
 ```bash
 curl 'https://api.vuesp.ru/projects/prefill?repoUrl=https://github.com/<owner>/<repo>'
 ```
 
-Expected fields: `name`, `summary`, `description`, `platforms`, `tags`,
-`preset`, `hasManifest`.
+Expected fields: `name`, `summary`, `description`, `screenshots`, `platforms`,
+`tags`, `preset`, `firmware`, `links`, `license`, `hasManifest`.
 
 Then open <https://lk.vuesp.ru/projects/new>, paste the repository URL and press
-**Заполнить**.
+**Заполнить из vuesp.json**.
+
+If the repository has no `vuesp.json`, the LK generates it with `repository`.
+To verify ownership, add the LK code to `ownerVerify`, commit it to the default
+branch, press **Проверить**, and remove `ownerVerify` afterwards.
 
 ## Cleanup
 

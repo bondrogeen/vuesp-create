@@ -1,13 +1,29 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://vuesp.ru/schema/vuesp-project.json",
+  "$id": "https://vuesp.ru/schemas/vuesp.json",
   "title": "Vuesp project manifest",
-  "description": "Metadata for a project created with vuesp-create. The Vuesp catalog uses it to prefill the project card.",
+  "description": "Metadata for a Vuesp project. The Vuesp catalog reads vuesp.json from the default branch and uses it to build the project card.",
   "type": "object",
   "required": ["name", "summary"],
   "properties": {
     "$schema": {
-      "type": "string"
+      "type": "string",
+      "format": "uri"
+    },
+    "version": {
+      "const": 1
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 500
+    },
+    "forkedFrom": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 300
     },
     "name": {
       "type": "string",
@@ -22,6 +38,20 @@
     "description": {
       "type": "string",
       "maxLength": 20000
+    },
+    "logo": {
+      "$ref": "#/$defs/assetPath"
+    },
+    "cover": {
+      "$ref": "#/$defs/assetPath"
+    },
+    "screenshots": {
+      "type": "array",
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/assetPath"
+      }
     },
     "platforms": {
       "type": "array",
@@ -44,6 +74,46 @@
     "preset": {
       "type": "string",
       "maxLength": 64
+    },
+    "firmware": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "board": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "site": {
+          "$ref": "#/$defs/httpsLink"
+        },
+        "docs": {
+          "$ref": "#/$defs/httpsLink"
+        },
+        "demo": {
+          "$ref": "#/$defs/httpsLink"
+        },
+        "releases": {
+          "$ref": "#/$defs/httpsLink"
+        }
+      },
+      "additionalProperties": false
+    },
+    "license": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "ownerVerify": {
+      "type": "string",
+      "maxLength": 128
     },
     "createdWith": {
       "type": "string",
@@ -70,6 +140,19 @@
         }
       },
       "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "assetPath": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(?!/)(?!.*://)(?!.*\\\\)(?!.*\\.\\.)[^/]+(?:/[^/]+)*\\.(?:png|jpe?g|webp)$"
+    },
+    "httpsLink": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 500
     }
   },
   "additionalProperties": true

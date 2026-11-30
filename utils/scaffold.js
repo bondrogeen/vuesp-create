@@ -2,7 +2,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { addCards, removeCards } from './dashboard.js';
-import { buildManifest, writeManifest } from './manifest.js';
+import { buildManifest, gitRemoteUrl, writeManifest } from './manifest.js';
 import { getBoardInfo, listBoards, updatePlatformio } from './platformio.js';
 import { buildDocs, buildReadme, updateIndexHtml, updatePackageJson, updatePackageLock } from './project.js';
 
@@ -20,6 +20,15 @@ const write = (path, value) => writeFile(path, value, 'utf8');
  *   preset?: { label: string, summary: string, description: string, platforms: string[], tags: string[], dashboard?: object[], replaceDashboardIds?: string[], note?: string } | null,
  *   presetName?: string,
  *   template?: { source?: string, ref?: string, commit?: string },
+ *   repository?: string,
+ *   forkedFrom?: string,
+ *   logo?: string,
+ *   cover?: string,
+ *   screenshots?: string[],
+ *   firmware?: { version?: string, board?: string },
+ *   links?: { site?: string, docs?: string, demo?: string, releases?: string },
+ *   license?: string,
+ *   ownerVerify?: string,
  *   createdWith?: string,
  *   createdAt?: string,
  * }} options
@@ -27,7 +36,25 @@ const write = (path, value) => writeFile(path, value, 'utf8');
  */
 export const scaffold = async (
   dir,
-  { name, packageName = name, board, preset = null, presetName, template = {}, createdWith = '', createdAt = new Date().toISOString() }
+  {
+    name,
+    packageName = name,
+    board,
+    preset = null,
+    presetName,
+    template = {},
+    repository = '',
+    forkedFrom,
+    logo,
+    cover,
+    screenshots,
+    firmware,
+    links,
+    license,
+    ownerVerify,
+    createdWith = '',
+    createdAt = new Date().toISOString(),
+  }
 ) => {
   const platformioPath = join(dir, 'platformio.ini');
   const platformio = await read(platformioPath);
@@ -123,6 +150,15 @@ export const scaffold = async (
       platforms: preset?.platforms ?? [],
       tags: preset?.tags ?? [],
       preset: presetName,
+      repository: repository || gitRemoteUrl(dir),
+      forkedFrom,
+      logo,
+      cover,
+      screenshots,
+      firmware,
+      links,
+      license,
+      ownerVerify,
       createdWith,
       createdAt,
       template,
