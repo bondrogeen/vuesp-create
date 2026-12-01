@@ -16,6 +16,7 @@ export const LIMITS = {
   preset: 64,
   screenshots: 12,
   assetPath: 200,
+  contentPath: 200,
   link: 500,
   license: 32,
   firmwareVersion: 32,
@@ -26,6 +27,7 @@ export const LIMITS = {
 };
 
 const ASSET_EXTENSION = /\.(png|jpe?g|webp)$/i;
+const CONTENT_EXTENSION = /\.json$/i;
 const LINK_KEYS = ['site', 'docs', 'demo', 'releases'];
 
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -55,18 +57,24 @@ const httpsUrl = (value, max) => {
   }
 };
 
-/** Asset references must stay inside the repository and point to a supported image. */
-export const isSafeAssetPath = (value) => {
+/** Repository references stay inside the tree and point to a supported file type. */
+const isSafeRelativePath = (value, maxLength, extension) => {
   if (typeof value !== 'string') return false;
 
   const path = value.trim();
-  if (!path || path.length > LIMITS.assetPath) return false;
+  if (!path || path.length > maxLength) return false;
   if (path.startsWith('/') || path.includes('\\') || path.includes('://')) return false;
-  if (!ASSET_EXTENSION.test(path)) return false;
+  if (!extension.test(path)) return false;
 
   const segments = path.split('/');
   return segments.every((segment) => Boolean(segment) && segment !== '.' && segment !== '..');
 };
+
+/** Asset references must stay inside the repository and point to a supported image. */
+export const isSafeAssetPath = (value) => isSafeRelativePath(value, LIMITS.assetPath, ASSET_EXTENSION);
+
+/** The optional content document must stay inside the repository and be JSON. */
+export const isSafeContentPath = (value) => isSafeRelativePath(value, LIMITS.contentPath, CONTENT_EXTENSION);
 
 const assetPath = (value) => {
   const path = text(value, LIMITS.assetPath);
@@ -147,6 +155,9 @@ export const normalizeManifest = (value) => {
 
   const descriptionEn = text(input.descriptionEn, LIMITS.description);
   if (descriptionEn) manifest.descriptionEn = descriptionEn;
+
+  const content = text(input.content, LIMITS.contentPath);
+  if (content && isSafeContentPath(content)) manifest.content = content;
 
   const logo = assetPath(input.logo);
   if (logo) manifest.logo = logo;
@@ -257,6 +268,7 @@ export const gitRemoteUrl = (dir) => {
  *   summary: string,
  *   description: string,
  *   descriptionEn?: string,
+ *   content?: string,
  *   platforms: string[],
  *   tags: string[],
  *   repository?: string,
@@ -285,6 +297,7 @@ export const buildManifest = (input) =>
     summary: input.summary,
     description: input.description,
     descriptionEn: input.descriptionEn,
+    content: input.content,
     logo: input.logo,
     cover: input.cover,
     screenshots: input.screenshots,

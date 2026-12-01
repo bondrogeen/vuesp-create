@@ -13,6 +13,7 @@ test('normalizeManifest trims, deduplicates and limits values', () => {
     summary: '  Battery project  ',
     description: '## About',
     descriptionEn: '  ## About (EN)  ',
+    content: '  vuesp.content.json  ',
     logo: 'github/images/logo.png',
     cover: 'github/images/cover.webp',
     screenshots: [
@@ -53,6 +54,7 @@ test('normalizeManifest trims, deduplicates and limits values', () => {
     summary: 'Battery project',
     description: '## About',
     descriptionEn: '## About (EN)',
+    content: 'vuesp.content.json',
     logo: 'github/images/logo.png',
     cover: 'github/images/cover.webp',
     screenshots: ['github/images/screen/dashboard.png', 'github/images/screen/settings.jpg', 'github/images/screen/photo.jpeg'],
@@ -97,6 +99,17 @@ test('normalizeManifest drops invalid optional fields', () => {
   assert.deepEqual(manifest.links, { docs: 'https://example.com/docs' });
   assert.equal(manifest.license, 'x'.repeat(32));
   assert.equal(manifest.ownerVerify, 'x'.repeat(128));
+});
+
+test('normalizeManifest keeps a safe content path and drops unsafe ones', () => {
+  const base = { name: 'vuesp.led', summary: 'LED project' };
+
+  assert.equal(normalizeManifest({ ...base, content: '  vuesp.content.json  ' }).content, 'vuesp.content.json');
+  assert.equal(normalizeManifest({ ...base, content: 'docs/vuesp.content.json' }).content, 'docs/vuesp.content.json');
+
+  for (const content of ['/x.json', '../x.json', 'https://example.com/x.json', 'x.txt', 'docs\\x.json', './x.json']) {
+    assert.equal(normalizeManifest({ ...base, content }).content, undefined);
+  }
 });
 
 test('normalizeManifest requires a supported version, a name and a summary', () => {
