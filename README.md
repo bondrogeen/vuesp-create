@@ -399,16 +399,21 @@ See [TESTING.md](./TESTING.md) for a local end-to-end test checklist.
 
 ## Publishing a release
 
-The `.github/workflows/publish.yml` workflow publishes to npm when a `v*` tag is
-pushed. It checks that the tag matches `package.json` and runs the tests first.
+The `.github/workflows/publish.yml` workflow publishes to npm automatically on
+every push to `main`. It reads the version from `package.json` and skips the
+publish when that version is already on npm, so a release only needs a version
+bump:
 
 ```bash
 npm version patch
-git push --follow-tags
+git push
 ```
 
+Run the workflow manually from the Actions tab (`workflow_dispatch`) to publish
+the current version without a new commit.
+
 Configure the `NPM_TOKEN` secret in the GitHub repository settings. The workflow
-uses `npm publish --provenance --access public`.
+runs the tests first and uses `npm publish --provenance --access public`.
 
 ## Replaces `create-vuesp`
 

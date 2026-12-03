@@ -1,9 +1,14 @@
-name: Publish
+name: Publish to npm
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+  workflow_dispatch:
+
+# Публикуем только по одному разу за раз: параллельные запуски перетирают версию.
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -15,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout code
         uses: actions/checkout@v7
 
       - name: Setup Node.js
@@ -25,22 +30,37 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
 
-      - name: Check version matches the tag
+      - name: Read package version
+        id: version
+        run: echo "value=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+
+      - name: Check if version is already published
+        id: check
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          TAG="${GITHUB_REF#refs/tags/v}"
-          VERSION="$(node -p "require('./package.json').version")"
-          if [ "$TAG" != "$VERSION" ]; then
-            echo "Tag v$TAG does not match package.json version $VERSION"
-            exit 1
+          if npm view "vuesp-create@${{ steps.version.outputs.value }}" version > /dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Skip::vuesp-create@${{ steps.version.outputs.value }} уже на npm — публикация не нужна"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Publish::Будет опубликована версия ${{ steps.version.outputs.value }}"
           fi
 
       - name: Install dependencies
+        if: steps.check.outputs.published == 'false'
         run: npm ci
 
       - name: Run tests
+        if: steps.check.outputs.published == 'false'
         run: npm test
 
       - name: Publish
+        if: steps.check.outputs.published == 'false'
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Summary
+        if: steps.check.outputs.published == 'false'
+        run: echo "### Опубликован vuesp-create@${{ steps.version.outputs.value }}" >> "$GITHUB_STEP_SUMMARY"
