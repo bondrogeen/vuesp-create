@@ -41,13 +41,33 @@ const readJson = (file) => {
   }
 };
 
+export const SYNC_FILE = '.vuesp-sync.json';
+
 /** Reads `.vuesp-sync.json` and falls back to the manifest/default paths. */
 export const readSyncConfig = (root, manifest = null) => {
-  const local = readJson(join(root, '.vuesp-sync.json')) ?? {};
+  const local = readJson(join(root, SYNC_FILE)) ?? {};
   const paths = Array.isArray(local.paths) && local.paths.length ? local.paths.filter((item) => typeof item === 'string') : DEFAULT_SYNC_PATHS;
   const upstream = typeof local.upstream === 'string' ? local.upstream : manifest?.template?.source;
   const ref = typeof local.ref === 'string' ? local.ref : manifest?.template?.ref;
-  return { paths, upstream, ref: ref && ref !== 'HEAD' && ref !== 'local' ? ref : undefined };
+  const commit = typeof local.commit === 'string' ? local.commit : manifest?.template?.commit;
+  return {
+    paths,
+    upstream,
+    ref: ref && ref !== 'HEAD' && ref !== 'local' ? ref : undefined,
+    commit: commit || undefined,
+  };
+};
+
+/** Writes the sync state (upstream, paths, ref, base commit). */
+const writeSyncConfig = async (root, { upstream, paths, ref, commit }) => {
+  const file = join(root, SYNC_FILE);
+  const existing = readJson(file) ?? {};
+  const next = { ...existing, upstream, paths };
+  if (ref) next.ref = ref;
+  else delete next.ref;
+  if (commit) next.commit = commit;
+  else delete next.commit;
+  await writeFile(file, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
 };
 
 /** Maps every local file under the configured paths to its content hash. */
@@ -133,10 +153,10 @@ export const syncProject = async ({
   const config = readSyncConfig(root, manifest);
   const source = upstream ?? config.upstream;
   const targetRef = ref ?? config.ref;
-  const baseCommit = from ?? manifest?.template?.commit;
+  const baseCommit = from ?? config.commit;
 
   if (!source) throw new Error('No upstream template source. Add "upstream" to .vuesp-sync.json.');
-  if (!baseCommit) throw new Error('No base commit. Pass --from or add template.commit to vuesp.json.');
+  if (!baseCommit) throw new Error('No base commit. Pass --from or add "commit" to .vuesp-sync.json / template.commit to vuesp.json.');
 
   const url = cloneUrl(source);
   if (!url) throw new Error(`Unsupported upstream source: ${source}`);
@@ -166,18 +186,30 @@ export const syncProject = async ({
         }
       }
 
-      if (manifest && (force || plan.summary.conflict === 0)) {
-        const previous = manifest.template ?? {};
-        const nextTemplate = {
-          ...previous,
-          ...(source ? { source } : {}),
-          commit: target,
-        };
-        if (targetRef) nextTemplate.ref = targetRef;
-        else delete nextTemplate.ref;
+      if (force || plan.summary.conflict === 0) {
+        if (manifest) {
+          const previous = manifest.template ?? {};
+          const nextTemplate = {
+            ...previous,
+            ...(source ? { source } : {}),
+            commit: target,
+          };
+          if (targetRef) nextTemplate.ref = targetRef;
+          else delete nextTemplate.ref;
 
-        const next = { ...manifest, template: nextTemplate };
-        await writeManifest(root, next);
+          const next = { ...manifest, template: nextTemplate };
+          await writeManifest(root, next);
+        }
+
+        // Existing projects keep the sync state next to the catalogue manifest.
+        if (existsSync(join(root, SYNC_FILE))) {
+          await writeSyncConfig(root, {
+            upstream: source,
+            paths: config.paths,
+            ref: targetRef,
+            commit: target,
+          });
+        }
       }
     }
 

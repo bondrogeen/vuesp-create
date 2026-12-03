@@ -27,6 +27,7 @@ import {
   localGitCommit,
   presetNames,
   readManifest,
+  readSyncConfig,
   run,
   runCapture,
   scaffold,
@@ -716,7 +717,13 @@ const main = async () => {
     .option('--strict', 'exit with code 1 when updates are available')
     .action(async (dir, options) => {
       const root = findProjectRoot(resolve(dir));
-      const manifest = await readManifest(root);
+      let manifest = await readManifest(root);
+      if (!manifest) {
+        const sync = readSyncConfig(root);
+        if (sync.upstream) {
+          manifest = { name: '', summary: '', template: { source: sync.upstream, ref: sync.ref, commit: sync.commit } };
+        }
+      }
       const report = await checkProjectUpdates({ dir: root, manifest, cliVersion: PACKAGE.version });
 
       if (options.json) {

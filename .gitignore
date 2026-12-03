@@ -9,3 +9,9 @@ node_modules
 .env.*.local
 *.log
 .DS_Store
+
+# Local agent instructions
+.opencode/
+
+# Local OpenSpec workspace
+openspec/

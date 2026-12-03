@@ -94,7 +94,7 @@ npx vuesp-create@latest sync
 
 The command compares three states:
 
-- the recorded template commit from `vuesp.json`;
+- the recorded template commit from `.vuesp-sync.json` (or `template.commit` in `vuesp.json`);
 - the local project files;
 - the current upstream template.
 
@@ -120,7 +120,9 @@ Override the list in `.vuesp-sync.json`:
 ```json
 {
   "upstream": "github:bondrogeen/vuesp",
-  "paths": ["vue/src", "vue/scripts", "vue/package.json", "vue/vite.config.ts"]
+  "paths": ["vue/src", "vue/scripts", "vue/package.json", "vue/vite.config.ts"],
+  "ref": "master",
+  "commit": "…"
 }
 ```
 
@@ -131,6 +133,7 @@ vuesp.my-project/
 ├── src/              # firmware sources for the selected board
 ├── vue/              # Vue 3 + Vite web interface
 ├── vuesp.json        # project manifest for the Vuesp catalog
+├── .vuesp-sync.json  # template upstream, sync paths and base commit
 ├── platformio.ini    # only the selected board is kept
 ├── data/www/         # built web interface (generated)
 ├── github/images/    # screenshots used by the README
@@ -146,7 +149,7 @@ The command also:
 - updates the browser tab title and description;
 - removes Vuesp-specific `docs/`, `DEVELOPMENT.md`, `CONTRIBUTING.md` and `SECURITY.md`;
 - removes the template repository link from `vue/package.json` and sets `homepage` to `https://vuesp.ru`;
-- writes `vuesp.json` with the name, summary, description, platforms and tags;
+- writes `vuesp.json` (catalog manifest) and `.vuesp-sync.json` (template sync state);
 - adds starter dashboard cards when a preset is selected.
 
 ## Presets
@@ -199,7 +202,7 @@ Every generated project contains `vuesp.json` in the repository root:
   "firmware": { "version": "6.2.0", "board": "esp32-c3-devkitm-1" },
   "links": { "docs": "https://github.com/owner/vuesp.bms-12v/blob/HEAD/DOCS.md" },
   "license": "MIT",
-  "createdWith": "vuesp-create@2.0.0",
+  "createdWith": "vuesp-create@2.0.1",
   "createdAt": "2026-11-08T08:00:00.000Z",
   "template": {
     "source": "github:bondrogeen/vuesp",
@@ -278,7 +281,7 @@ vuesp-create check --strict   # exit code 1 when updates are available
 The check reports:
 
 - a newer `vuesp-create` on npm;
-- a newer template commit than the one recorded in `vuesp.json`;
+- a newer template commit than the one recorded in `.vuesp-sync.json` / `vuesp.json`;
 - outdated dependencies in `vue/package.json` (via `npm outdated`).
 
 ## GitHub repository

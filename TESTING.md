@@ -228,7 +228,7 @@ npm run build-web
 cd /path/to/vuesp-create
 npm pack
 rm -rf /tmp/vuesp-cli
-npm install -g --prefix /tmp/vuesp-cli ./vuesp-create-2.0.0.tgz
+npm install -g --prefix /tmp/vuesp-cli ./vuesp-create-2.0.1.tgz
 /tmp/vuesp-cli/bin/vuesp-create --version
 rm -f vuesp-create-*.tgz
 ```

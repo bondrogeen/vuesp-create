@@ -74,7 +74,7 @@ test('scaffold applies the board, manifest and preset', async () => {
       board: 'esp32',
       preset: PRESETS.led,
       presetName: 'led',
-      template: { source: 'local', ref: 'local', commit: 'abc' },
+      template: { source: 'github:bondrogeen/vuesp', ref: 'master', commit: 'abc' },
       createdWith: 'vuesp-create@1.0.0',
       createdAt: '2026-11-08T00:00:00.000Z',
     });
@@ -82,6 +82,7 @@ test('scaffold applies the board, manifest and preset', async () => {
     const pkg = JSON.parse(await readFile(join(root, 'vue/package.json'), 'utf8'));
     const lock = JSON.parse(await readFile(join(root, 'vue/package-lock.json'), 'utf8'));
     const manifest = JSON.parse(await readFile(join(root, 'vuesp.json'), 'utf8'));
+    const syncConfig = JSON.parse(await readFile(join(root, '.vuesp-sync.json'), 'utf8'));
     const dashboard = JSON.parse(await readFile(join(root, 'vue/json/dashboard.json'), 'utf8'));
     const defaults = JSON.parse(await readFile(join(root, 'vue/public/default.json'), 'utf8'));
     const readme = await readFile(join(root, 'README.md'), 'utf8');
@@ -99,6 +100,10 @@ test('scaffold applies the board, manifest and preset', async () => {
     assert.equal(manifest.preset, 'led');
     assert.deepEqual(manifest.platforms, ['ESP32']);
     assert.equal(manifest.template.commit, 'abc');
+    assert.equal(syncConfig.upstream, 'github:bondrogeen/vuesp');
+    assert.equal(syncConfig.ref, 'master');
+    assert.equal(syncConfig.commit, 'abc');
+    assert.ok(syncConfig.paths.includes('vue/src'));
     assert.equal(rootPackage.name, 'vuesp.led');
     assert.equal(rootPackage.scripts.sync, 'npx -y vuesp-create@latest sync . --apply');
     assert.equal(rootPackage.scripts['sync:check'], 'npx -y vuesp-create@latest sync .');

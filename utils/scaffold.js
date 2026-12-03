@@ -5,6 +5,7 @@ import { addCards, removeCards } from './dashboard.js';
 import { buildManifest, gitRemoteUrl, writeManifest } from './manifest.js';
 import { getBoardInfo, listBoards, updatePlatformio } from './platformio.js';
 import { buildDocs, buildReadme, updateIndexHtml, updatePackageJson, updatePackageLock } from './project.js';
+import { DEFAULT_SYNC_PATHS } from './sync.js';
 
 const read = (path) => readFile(path, 'utf8');
 const write = (path, value) => writeFile(path, value, 'utf8');
@@ -164,6 +165,25 @@ export const scaffold = async (
       template,
     })
   );
+
+  // Keep the template sync state next to the catalogue manifest so
+  // `vuesp-create sync` works without reading the manifest.
+  if (template.source && template.source !== 'local') {
+    await writeFile(
+      join(dir, '.vuesp-sync.json'),
+      `${JSON.stringify(
+        {
+          upstream: template.source,
+          paths: DEFAULT_SYNC_PATHS,
+          ...(template.ref && template.ref !== 'HEAD' && template.ref !== 'local' ? { ref: template.ref } : {}),
+          ...(template.commit ? { commit: template.commit } : {}),
+        },
+        null,
+        2
+      )}\n`,
+      'utf8'
+    );
+  }
 
   // The template repository accidentally tracks vue/.env with a developer's
   // device IP and credentials. Never carry it into a generated project.
