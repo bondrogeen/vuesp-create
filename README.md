@@ -121,10 +121,16 @@ Override the list in `.vuesp-sync.json`:
 {
   "upstream": "github:bondrogeen/vuesp",
   "paths": ["vue/src", "vue/scripts", "vue/package.json", "vue/vite.config.ts"],
+  "exclude": ["vue/package.json", "vue/src/generated"],
   "ref": "master",
   "commit": "…"
 }
 ```
+
+`exclude` lists device-owned files and directories. They are not compared or
+overwritten, so custom `name`/`version` in `vue/package.json` and the generated
+`vue/src/generated` files never block the base commit from advancing. Generated
+projects get this list automatically.
 
 ## What you get
 
@@ -202,7 +208,7 @@ Every generated project contains `vuesp.json` in the repository root:
   "firmware": { "version": "6.2.0", "board": "esp32-c3-devkitm-1" },
   "links": { "docs": "https://github.com/owner/vuesp.bms-12v/blob/HEAD/DOCS.md" },
   "license": "MIT",
-  "createdWith": "vuesp-create@2.0.1",
+  "createdWith": "vuesp-create@2.1.0",
   "createdAt": "2026-11-08T08:00:00.000Z",
   "template": {
     "source": "github:bondrogeen/vuesp",

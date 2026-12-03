@@ -5,7 +5,7 @@ import { addCards, removeCards } from './dashboard.js';
 import { buildManifest, gitRemoteUrl, writeManifest } from './manifest.js';
 import { getBoardInfo, listBoards, updatePlatformio } from './platformio.js';
 import { buildDocs, buildReadme, updateIndexHtml, updatePackageJson, updatePackageLock } from './project.js';
-import { DEFAULT_SYNC_PATHS } from './sync.js';
+import { DEFAULT_SYNC_EXCLUDE, DEFAULT_SYNC_PATHS } from './sync.js';
 
 const read = (path) => readFile(path, 'utf8');
 const write = (path, value) => writeFile(path, value, 'utf8');
@@ -175,6 +175,7 @@ export const scaffold = async (
         {
           upstream: template.source,
           paths: DEFAULT_SYNC_PATHS,
+          exclude: DEFAULT_SYNC_EXCLUDE,
           ...(template.ref && template.ref !== 'HEAD' && template.ref !== 'local' ? { ref: template.ref } : {}),
           ...(template.commit ? { commit: template.commit } : {}),
         },

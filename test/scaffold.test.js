@@ -104,6 +104,7 @@ test('scaffold applies the board, manifest and preset', async () => {
     assert.equal(syncConfig.ref, 'master');
     assert.equal(syncConfig.commit, 'abc');
     assert.ok(syncConfig.paths.includes('vue/src'));
+    assert.deepEqual(syncConfig.exclude, ['vue/package.json', 'vue/src/generated']);
     assert.equal(rootPackage.name, 'vuesp.led');
     assert.equal(rootPackage.scripts.sync, 'npx -y vuesp-create@latest sync . --apply');
     assert.equal(rootPackage.scripts['sync:check'], 'npx -y vuesp-create@latest sync .');

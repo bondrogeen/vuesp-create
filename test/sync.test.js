@@ -136,11 +136,59 @@ test('syncProject uses and updates the commit in .vuesp-sync.json', async () => 
     assert.equal(plan.base, base);
     assert.deepEqual(plan.files, [{ path: 'vue/src/a.txt', action: 'update' }]);
 
-    await syncProject({ root: project, apply: true });
+    await syncProject({ root: project, upstream, apply: true });
     assert.equal(await readFile(join(project, 'vue/src/a.txt'), 'utf8'), 'a2\n');
     const saved = JSON.parse(await readFile(join(project, '.vuesp-sync.json'), 'utf8'));
     assert.equal(saved.commit, target);
     assert.equal(saved.upstream, upstream);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('syncProject skips excluded device-owned paths and still advances the base', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuesp-sync-exclude-'));
+  const upstream = join(root, 'upstream');
+  const project = join(root, 'project');
+
+  try {
+    await mkdir(join(upstream, 'vue/src/generated'), { recursive: true });
+    await writeFile(join(upstream, 'vue/src/a.txt'), 'a1\n');
+    await writeFile(join(upstream, 'vue/src/generated/g.txt'), 'g1\n');
+    run('git', ['init', '-b', 'main', '-q'], { cwd: upstream });
+    run('git', ['add', '-A'], { cwd: upstream });
+    run('git', ['-c', 'user.email=test@example.com', '-c', 'user.name=Test', 'commit', '-qm', 'base'], { cwd: upstream });
+    const base = runCapture('git', ['rev-parse', 'HEAD'], { cwd: upstream });
+
+    await writeFile(join(upstream, 'vue/src/a.txt'), 'a2\n');
+    await writeFile(join(upstream, 'vue/src/generated/g.txt'), 'g2\n');
+    run('git', ['add', '-A'], { cwd: upstream });
+    run('git', ['-c', 'user.email=test@example.com', '-c', 'user.name=Test', 'commit', '-qm', 'target'], { cwd: upstream });
+    const target = runCapture('git', ['rev-parse', 'HEAD'], { cwd: upstream });
+
+    await mkdir(join(project, 'vue/src/generated'), { recursive: true });
+    await writeFile(join(project, 'vue/src/a.txt'), 'a1\n');
+    await writeFile(join(project, 'vue/src/generated/g.txt'), 'device\n');
+    await writeFile(
+      join(project, '.vuesp-sync.json'),
+      `${JSON.stringify(
+        { upstream: 'github:bondrogeen/vuesp', paths: ['vue/src'], exclude: ['vue/src/generated'], commit: base },
+        null,
+        2
+      )}\n`
+    );
+
+    const plan = await syncProject({ root: project, upstream });
+    assert.deepEqual(plan.files, [{ path: 'vue/src/a.txt', action: 'update' }]);
+    assert.equal(plan.summary.conflict, 0);
+
+    await syncProject({ root: project, upstream, apply: true });
+    assert.equal(await readFile(join(project, 'vue/src/a.txt'), 'utf8'), 'a2\n');
+    assert.equal(await readFile(join(project, 'vue/src/generated/g.txt'), 'utf8'), 'device\n');
+    const saved = JSON.parse(await readFile(join(project, '.vuesp-sync.json'), 'utf8'));
+    assert.equal(saved.commit, target);
+    assert.equal(saved.upstream, 'github:bondrogeen/vuesp');
+    assert.deepEqual(saved.exclude, ['vue/src/generated']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

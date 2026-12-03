@@ -10,6 +10,10 @@ import { cloneUrl } from './fork.js';
 
 export const DEFAULT_SYNC_PATHS = ['vue/src', 'vue/scripts', 'vue/package.json', 'vue/vite.config.ts'];
 
+// Device-owned files: generated from the project config or customised by the
+// scaffold. They must not block the base commit from advancing.
+export const DEFAULT_SYNC_EXCLUDE = ['vue/package.json', 'vue/src/generated'];
+
 const git = (cwd, args, encoding = 'utf8') =>
   spawnSync('git', args, {
     cwd,
@@ -43,15 +47,31 @@ const readJson = (file) => {
 
 export const SYNC_FILE = '.vuesp-sync.json';
 
+const normalizeRule = (value) =>
+  typeof value === 'string'
+    ? value.trim().replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '')
+    : '';
+
+const normalizeExclude = (value) =>
+  Array.isArray(value) ? [...new Set(value.map(normalizeRule).filter(Boolean))] : [];
+
+/** An excluded path is either an exact file or a directory prefix. */
+export const isExcludedPath = (path, exclude = []) => {
+  const normalized = normalizeRule(path);
+  return exclude.some((rule) => normalized === rule || normalized.startsWith(`${rule}/`));
+};
+
 /** Reads `.vuesp-sync.json` and falls back to the manifest/default paths. */
 export const readSyncConfig = (root, manifest = null) => {
   const local = readJson(join(root, SYNC_FILE)) ?? {};
   const paths = Array.isArray(local.paths) && local.paths.length ? local.paths.filter((item) => typeof item === 'string') : DEFAULT_SYNC_PATHS;
+  const exclude = normalizeExclude(local.exclude);
   const upstream = typeof local.upstream === 'string' ? local.upstream : manifest?.template?.source;
   const ref = typeof local.ref === 'string' ? local.ref : manifest?.template?.ref;
   const commit = typeof local.commit === 'string' ? local.commit : manifest?.template?.commit;
   return {
     paths,
+    exclude,
     upstream,
     ref: ref && ref !== 'HEAD' && ref !== 'local' ? ref : undefined,
     commit: commit || undefined,
@@ -71,9 +91,10 @@ const writeSyncConfig = async (root, { upstream, paths, ref, commit }) => {
 };
 
 /** Maps every local file under the configured paths to its content hash. */
-export const collectLocalFiles = (root, paths) => {
+export const collectLocalFiles = (root, paths, exclude = []) => {
   const result = new Map();
   const walk = (path) => {
+    if (isExcludedPath(path, exclude)) return;
     const full = join(root, path);
     if (!existsSync(full)) return;
     const stats = statSync(full);
@@ -93,9 +114,10 @@ const listTreeFiles = (cwd, rev, paths) => {
   return result.split('\0').filter(Boolean);
 };
 
-const collectTreeFiles = (cwd, rev, paths) => {
+const collectTreeFiles = (cwd, rev, paths, exclude = []) => {
   const result = new Map();
   for (const path of listTreeFiles(cwd, rev, paths)) {
+    if (isExcludedPath(path, exclude)) continue;
     const content = gitBuffer(cwd, ['show', `${rev}:${path}`]);
     if (content !== null) result.set(path, { hash: hash(content), content });
   }
@@ -170,10 +192,13 @@ export const syncProject = async ({
 
     const base = gitText(repo, ['rev-parse', `${baseCommit}^{commit}`]);
     const target = gitText(repo, ['rev-parse', `${targetRef ?? 'HEAD'}^{commit}`]);
-    const baseFiles = collectTreeFiles(repo, base, config.paths);
-    const targetFiles = collectTreeFiles(repo, target, config.paths);
-    const localFiles = collectLocalFiles(root, config.paths);
+    const baseFiles = collectTreeFiles(repo, base, config.paths, config.exclude);
+    const targetFiles = collectTreeFiles(repo, target, config.paths, config.exclude);
+    const localFiles = collectLocalFiles(root, config.paths, config.exclude);
     const plan = planSync({ local: localFiles, base: baseFiles, target: targetFiles });
+    // `--upstream` overrides the source for this run only; keep the configured
+    // repository in the written state.
+    const persistedSource = config.upstream || source;
 
     if (apply) {
       for (const file of plan.files) {
@@ -191,7 +216,7 @@ export const syncProject = async ({
           const previous = manifest.template ?? {};
           const nextTemplate = {
             ...previous,
-            ...(source ? { source } : {}),
+            ...(persistedSource ? { source: persistedSource } : {}),
             commit: target,
           };
           if (targetRef) nextTemplate.ref = targetRef;
@@ -204,7 +229,7 @@ export const syncProject = async ({
         // Existing projects keep the sync state next to the catalogue manifest.
         if (existsSync(join(root, SYNC_FILE))) {
           await writeSyncConfig(root, {
-            upstream: source,
+            upstream: persistedSource,
             paths: config.paths,
             ref: targetRef,
             commit: target,
