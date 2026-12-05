@@ -82,6 +82,7 @@ test('scaffold applies the board, manifest and preset', async () => {
     const pkg = JSON.parse(await readFile(join(root, 'vue/package.json'), 'utf8'));
     const lock = JSON.parse(await readFile(join(root, 'vue/package-lock.json'), 'utf8'));
     const manifest = JSON.parse(await readFile(join(root, 'vuesp.json'), 'utf8'));
+    const content = JSON.parse(await readFile(join(root, 'vuesp.content.json'), 'utf8'));
     const syncConfig = JSON.parse(await readFile(join(root, '.vuesp-sync.json'), 'utf8'));
     const dashboard = JSON.parse(await readFile(join(root, 'vue/json/dashboard.json'), 'utf8'));
     const defaults = JSON.parse(await readFile(join(root, 'vue/public/default.json'), 'utf8'));
@@ -98,6 +99,11 @@ test('scaffold applies the board, manifest and preset', async () => {
     assert.equal(manifest.version, 1);
     assert.deepEqual(manifest.screenshots, []);
     assert.equal(manifest.preset, 'led');
+    assert.equal(manifest.content, 'vuesp.content.json');
+    assert.equal(content.version, 1);
+    assert.ok(content.blocks.length > 0);
+    assert.equal(await exists(join(root, 'vuesp.content.json')), true);
+    assert.equal(await exists(join(root, 'content/images/README.md')), true);
     assert.deepEqual(manifest.platforms, ['ESP32']);
     assert.equal(manifest.template.commit, 'abc');
     assert.equal(syncConfig.upstream, 'github:bondrogeen/vuesp');

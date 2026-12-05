@@ -139,6 +139,8 @@ vuesp.my-project/
 ├── src/              # firmware sources for the selected board
 ├── vue/              # Vue 3 + Vite web interface
 ├── vuesp.json        # project manifest for the Vuesp catalog
+├── vuesp.content.json # статья проекта
+├── content/images/    # WebP-изображения статьи
 ├── .vuesp-sync.json  # template upstream, sync paths and base commit
 ├── platformio.ini    # only the selected board is kept
 ├── data/www/         # built web interface (generated)
@@ -156,6 +158,8 @@ The command also:
 - removes Vuesp-specific `docs/`, `DEVELOPMENT.md`, `CONTRIBUTING.md` and `SECURITY.md`;
 - removes the template repository link from `vue/package.json` and sets `homepage` to `https://vuesp.ru`;
 - writes `vuesp.json` (catalog manifest) and `.vuesp-sync.json` (template sync state);
+- writes `vuesp.content.json` with a minimal project article;
+- creates `content/images/` for the article images;
 - adds starter dashboard cards when a preset is selected.
 
 ## Presets
@@ -255,6 +259,23 @@ firmware and links. If the file is missing, the LK generates it with
 The JSON Schema is published at
 <https://vuesp.ru/schemas/vuesp.json>.
 
+## Content structure
+
+A generated project contains `vuesp.content.json` for the project article and
+`content/images/` for article images. The article uses the same blocks as the
+Vuesp catalog: `markdown`, `callout`, `gallery`, `media-text`, `specs`,
+`steps`, `code`, `download`, `sources` and `link-card`.
+
+Existing projects can add the structure with:
+
+```bash
+npx vuesp-create@latest content
+vuesp-create content . --force
+```
+
+`--force` overwrites an existing `vuesp.content.json`. Images must be WebP;
+PNG/JPEG files are converted when uploaded to the LK.
+
 ## Extend an existing project
 
 Two commands add typical dashboard modules to `vue/json/dashboard.json` and
@@ -337,6 +358,7 @@ Commands:
 ```text
 vuesp-create add dashboard-card [dir]   Add a dashboard card
 vuesp-create add sensor [dir]          Add a sensor card
+vuesp-create content [dir]             Create vuesp.content.json and content/images
 vuesp-create check [dir]               Check CLI, template and dependency updates
 ```
 

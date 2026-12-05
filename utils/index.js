@@ -1,3 +1,4 @@
+export * from './content.js';
 export * from './dashboard.js';
 export * from './fork.js';
 export * from './manifest.js';
