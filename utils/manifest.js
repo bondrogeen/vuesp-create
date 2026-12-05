@@ -13,6 +13,9 @@ export const LIMITS = {
   platform: 64,
   tags: 20,
   tag: 32,
+  specs: 30,
+  specLabel: 100,
+  specValue: 300,
   preset: 64,
   screenshots: 12,
   assetPath: 200,
@@ -101,6 +104,22 @@ const parseLinks = (value) => {
   return links;
 };
 
+const parseSpecs = (value) => {
+  if (!Array.isArray(value)) return [];
+  const specs = [];
+
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    const label = text(item.label, LIMITS.specLabel);
+    const specValue = text(item.value, LIMITS.specValue);
+    if (!label || !specValue) continue;
+    specs.push({ label, value: specValue });
+    if (specs.length >= LIMITS.specs) break;
+  }
+
+  return specs;
+};
+
 const parseFirmware = (value) => {
   if (!isRecord(value)) return null;
   const version = text(value.version, LIMITS.firmwareVersion);
@@ -168,6 +187,9 @@ export const normalizeManifest = (value) => {
   manifest.screenshots = assetList(input.screenshots);
   manifest.platforms = list(input.platforms, LIMITS.platforms, LIMITS.platform);
   manifest.tags = list(input.tags, LIMITS.tags, LIMITS.tag);
+
+  const specs = parseSpecs(input.specs);
+  if (specs.length) manifest.specs = specs;
 
   const preset = text(input.preset, LIMITS.preset);
   if (preset) manifest.preset = preset;
@@ -271,6 +293,7 @@ export const gitRemoteUrl = (dir) => {
  *   content?: string,
  *   platforms: string[],
  *   tags: string[],
+ *   specs?: { label: string, value: string }[],
  *   repository?: string,
  *   forkedFrom?: string,
  *   logo?: string,
@@ -303,6 +326,7 @@ export const buildManifest = (input) =>
     screenshots: input.screenshots,
     platforms: input.platforms,
     tags: input.tags,
+    specs: input.specs,
     preset: input.preset,
     firmware: input.firmware,
     links: input.links,

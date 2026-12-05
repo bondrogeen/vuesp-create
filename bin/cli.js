@@ -18,6 +18,7 @@ import {
   createInfoCard,
   createPortCard,
   detectPackageManager,
+  ensureContentStructure,
   findProjectRoot,
   getPreset,
   hasCommand,
@@ -736,6 +737,26 @@ const main = async () => {
 
       const hasUpdates = report.cli.updateAvailable || report.template.updateAvailable || report.dependencyUpdates.length > 0;
       if (options.strict && hasUpdates) process.exitCode = 1;
+    });
+
+  program
+    .command('content')
+    .description('Create the article content structure (vuesp.content.json + content/images)')
+    .argument('[dir]', 'project directory', '.')
+    .option('--force', 'overwrite existing vuesp.content.json')
+    .action(async (dir, options) => {
+      console.log(logo);
+      const root = findProjectRoot(resolve(dir));
+      const manifest = await readManifest(root);
+      if (!manifest) {
+        fail('vuesp.json not found. Run this command in a Vuesp project.');
+        return;
+      }
+      const result = await ensureContentStructure(root, manifest, { force: Boolean(options.force) });
+      for (const path of result.created) ok(`created ${path}`);
+      for (const path of result.updated) ok(`updated ${path}`);
+      for (const path of result.skipped) console.log(pc.dim(`· skipped ${path}`));
+      console.log('');
     });
 
   try {

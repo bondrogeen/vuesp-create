@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { CONTENT_FILE, ensureContentStructure } from './content.js';
 import { addCards, removeCards } from './dashboard.js';
 import { buildManifest, gitRemoteUrl, writeManifest } from './manifest.js';
 import { getBoardInfo, listBoards, updatePlatformio } from './platformio.js';
@@ -148,6 +149,7 @@ export const scaffold = async (
       name,
       summary,
       description,
+      content: CONTENT_FILE,
       platforms: preset?.platforms ?? [],
       tags: preset?.tags ?? [],
       preset: presetName,
@@ -165,6 +167,8 @@ export const scaffold = async (
       template,
     })
   );
+
+  await ensureContentStructure(dir, manifest);
 
   // Keep the template sync state next to the catalogue manifest so
   // `vuesp-create sync` works without reading the manifest.

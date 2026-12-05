@@ -136,6 +136,7 @@ test('buildManifest writes the new manifest fields', () => {
     links: { docs: 'https://example.com/docs' },
     license: 'MIT',
     createdWith: 'vuesp-create@1.0.0',
+    specs: [{ label: 'Board', value: 'ESP32-C3' }],
   });
 
   assert.equal(manifest.version, 1);
@@ -143,6 +144,24 @@ test('buildManifest writes the new manifest fields', () => {
   assert.deepEqual(manifest.screenshots, []);
   assert.deepEqual(manifest.firmware, { version: '6.2.0', board: 'esp32-c3-devkitm-1' });
   assert.deepEqual(manifest.links, { docs: 'https://example.com/docs' });
+  assert.deepEqual(manifest.specs, [{ label: 'Board', value: 'ESP32-C3' }]);
+});
+
+test('normalizeManifest parses, trims and limits specs', () => {
+  const manifest = normalizeManifest({
+    name: 'vuesp.led',
+    summary: 'LED project',
+    specs: [
+      ...Array.from({ length: 35 }, (_, index) => ({ label: ` Label ${index} `, value: ` Value ${index} `, extra: 'ignored' })),
+      { label: '   ', value: 'empty label' },
+      { label: 'empty value', value: '   ' },
+    ],
+  });
+
+  assert.equal(manifest.specs.length, 30);
+  assert.deepEqual(manifest.specs[0], { label: 'Label 0', value: 'Value 0' });
+  assert.equal(manifest.specs.at(-1).label, 'Label 29');
+  assert.equal(normalizeManifest({ name: 'vuesp.led', summary: 'LED project' }).specs, undefined);
 });
 
 test('writeManifest and readManifest round-trip', async () => {
