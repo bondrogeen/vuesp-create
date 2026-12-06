@@ -50,9 +50,6 @@
       "maxLength": 200,
       "pattern": "^(?!/)(?!.*://)(?!.*\\\\)(?!.*\\.\\.)[^/]+(?:/[^/]+)*\\.json$"
     },
-    "logo": {
-      "$ref": "#/$defs/assetPath"
-    },
     "cover": {
       "$ref": "#/$defs/assetPath"
     },
