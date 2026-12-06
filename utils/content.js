@@ -14,7 +14,6 @@ const IMAGES_README = [
   '',
   'Положите сюда изображения статьи в WebP.',
   '',
-  '- `content/images/logo.webp`',
   '- `content/images/cover.webp`',
   '- `content/images/board-top.webp`',
   '- `content/images/screen.webp`',

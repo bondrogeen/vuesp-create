@@ -14,7 +14,6 @@ test('normalizeManifest trims, deduplicates and limits values', () => {
     description: '## About',
     descriptionEn: '  ## About (EN)  ',
     content: '  vuesp.content.json  ',
-    logo: 'github/images/logo.png',
     cover: 'github/images/cover.webp',
     screenshots: [
       'github/images/screen/dashboard.png',
@@ -55,7 +54,6 @@ test('normalizeManifest trims, deduplicates and limits values', () => {
     description: '## About',
     descriptionEn: '## About (EN)',
     content: 'vuesp.content.json',
-    logo: 'github/images/logo.png',
     cover: 'github/images/cover.webp',
     screenshots: ['github/images/screen/dashboard.png', 'github/images/screen/settings.jpg', 'github/images/screen/photo.jpeg'],
     platforms: ['ESP32-C3', 'ESP32'],
@@ -81,7 +79,6 @@ test('normalizeManifest drops invalid optional fields', () => {
     summary: 'LED project',
     repository: 'git@github.com:owner/vuesp.led.git',
     forkedFrom: 'http://github.com/bondrogeen/vuesp',
-    logo: 'github/images/logo.svg',
     cover: '/cover.png',
     screenshots: ['https://example.com/screen.png', 'screen.webp'],
     firmware: { board: 'esp32' },
@@ -92,8 +89,8 @@ test('normalizeManifest drops invalid optional fields', () => {
 
   assert.equal(manifest.repository, undefined);
   assert.equal(manifest.forkedFrom, undefined);
-  assert.equal(manifest.logo, undefined);
   assert.equal(manifest.cover, undefined);
+  assert.equal(normalizeManifest({ name: 'vuesp.led', summary: 'LED project', cover: 'github/images/cover.svg' }).cover, undefined);
   assert.deepEqual(manifest.screenshots, ['screen.webp']);
   assert.deepEqual(manifest.firmware, { board: 'esp32' });
   assert.deepEqual(manifest.links, { docs: 'https://example.com/docs' });
@@ -185,7 +182,10 @@ test('writeManifest and readManifest round-trip', async () => {
     const raw = await readFile(join(root, MANIFEST_FILE), 'utf8');
     assert.match(raw, /"name": "vuesp.led"/);
     assert.match(raw, /"descriptionEn": "LED project \(EN\)"/);
-    assert.deepEqual(await readManifest(root), {
+    assert.doesNotMatch(raw, /"logo"/);
+    const manifest = await readManifest(root);
+    assert.equal('logo' in manifest, false);
+    assert.deepEqual(manifest, {
       $schema: MANIFEST_SCHEMA,
       version: 1,
       name: 'vuesp.led',
@@ -196,6 +196,34 @@ test('writeManifest and readManifest round-trip', async () => {
       platforms: ['ESP32'],
       tags: ['led'],
     });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('normalizeManifest and writeManifest ignore a legacy logo field', async () => {
+  const { mkdtemp, readFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+
+  const root = await mkdtemp(join(tmpdir(), 'vuesp-create-manifest-legacy-logo-'));
+
+  try {
+    assert.equal(
+      'logo' in normalizeManifest({ name: 'vuesp.led', summary: 'LED project', logo: 'github/images/logo.png' }),
+      false
+    );
+
+    const written = await writeManifest(root, {
+      name: 'vuesp.led',
+      summary: 'LED project',
+      logo: 'github/images/logo.png',
+    });
+    assert.equal('logo' in written, false);
+
+    const raw = await readFile(join(root, MANIFEST_FILE), 'utf8');
+    assert.doesNotMatch(raw, /"logo"/);
+    assert.equal('logo' in (await readManifest(root)), false);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

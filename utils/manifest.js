@@ -178,9 +178,6 @@ export const normalizeManifest = (value) => {
   const content = text(input.content, LIMITS.contentPath);
   if (content && isSafeContentPath(content)) manifest.content = content;
 
-  const logo = assetPath(input.logo);
-  if (logo) manifest.logo = logo;
-
   const cover = assetPath(input.cover);
   if (cover) manifest.cover = cover;
 
@@ -296,7 +293,6 @@ export const gitRemoteUrl = (dir) => {
  *   specs?: { label: string, value: string }[],
  *   repository?: string,
  *   forkedFrom?: string,
- *   logo?: string,
  *   cover?: string,
  *   screenshots?: string[],
  *   preset?: string,
@@ -321,7 +317,6 @@ export const buildManifest = (input) =>
     description: input.description,
     descriptionEn: input.descriptionEn,
     content: input.content,
-    logo: input.logo,
     cover: input.cover,
     screenshots: input.screenshots,
     platforms: input.platforms,

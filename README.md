@@ -235,7 +235,7 @@ catalog. Fields:
   card. Both descriptions are Markdown and are limited to 20,000 characters.
 - `content` is an optional relative path to `vuesp.content.json` inside the
   repository. Absolute paths, URLs and `..` are rejected.
-- `logo`, `cover` and `screenshots` are relative PNG/JPEG/WebP paths inside the
+- `cover` and `screenshots` are relative PNG/JPEG/WebP paths inside the
   repository. Absolute paths, URLs and `..` are rejected; up to 12 screenshots
   are allowed.
 - `platforms`, `tags` and `preset` describe the supported hardware and starter
