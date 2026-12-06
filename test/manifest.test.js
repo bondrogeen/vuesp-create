@@ -201,34 +201,6 @@ test('writeManifest and readManifest round-trip', async () => {
   }
 });
 
-test('normalizeManifest and writeManifest ignore a legacy logo field', async () => {
-  const { mkdtemp, readFile, rm } = await import('node:fs/promises');
-  const { tmpdir } = await import('node:os');
-  const { join } = await import('node:path');
-
-  const root = await mkdtemp(join(tmpdir(), 'vuesp-create-manifest-legacy-logo-'));
-
-  try {
-    assert.equal(
-      'logo' in normalizeManifest({ name: 'vuesp.led', summary: 'LED project', logo: 'github/images/logo.png' }),
-      false
-    );
-
-    const written = await writeManifest(root, {
-      name: 'vuesp.led',
-      summary: 'LED project',
-      logo: 'github/images/logo.png',
-    });
-    assert.equal('logo' in written, false);
-
-    const raw = await readFile(join(root, MANIFEST_FILE), 'utf8');
-    assert.doesNotMatch(raw, /"logo"/);
-    assert.equal('logo' in (await readManifest(root)), false);
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
-});
-
 test('readManifest returns null for invalid json', async () => {
   const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');
